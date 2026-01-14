@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avengers: Secret Wars Countdown</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: 'Arial Black', Arial, sans-serif;
+  overflow: hidden;
+  background: url("https://i.ibb.co/39F95CBC/images.jpg") no-repeat center center fixed;
+  background-size: cover;
+  position: relative;
+}
+
+/* Overlay for readability */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.25);
+  z-index: 1;
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  text-align: center;
+  padding-bottom: 15%;
+  color: white;
+  mix-blend-mode: screen;
+}
+
+/* Release date glowing */
+.release-date {
+  font-size: 3.5rem;
+  letter-spacing: 6px;
+  margin-bottom: 20px;
+  color: #FFD700;
+  text-shadow: 0 0 15px #FFD700,0 0 30px #FFA500,0 0 45px #FF8C00;
+  animation: glowRelease 2s ease-in-out infinite alternate;
+}
+@keyframes glowRelease {
+  0% { text-shadow: 0 0 15px #FFD700,0 0 30px #FFA500,0 0 45px #FF8C00; }
+  50% { text-shadow: 0 0 25px #FFD700,0 0 50px #FFA500,0 0 75px #FF8C00; }
+  100% { text-shadow: 0 0 15px #FFD700,0 0 30px #FFA500,0 0 45px #FF8C00; }
+}
+
+/* Countdown numbers */
+.countdown {
+  font-size: 5rem;
+  color: #FF4500;
+  letter-spacing: 5px;
+  mix-blend-mode: screen;
+  text-shadow: 0 0 20px #FF4500,0 0 40px #FF6347,0 0 60px #FF6347,0 0 80px #FFA07A;
+  animation: glowCountdown 1.5s ease-in-out infinite alternate;
+  position: relative;
+  z-index: 2;
+}
+
+/* Light streaks around countdown */
+.countdown::after {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  border-radius: 50%;
+  box-shadow: 0 0 60px #FF6347, 0 0 120px #FF4500, 0 0 180px #FFA07A;
+  filter: blur(15px);
+  animation: pulseStreak 2s infinite alternate;
+  z-index: -1;
+}
+
+@keyframes glowCountdown {
+  0% { text-shadow: 0 0 20px #FF4500,0 0 40px #FF6347,0 0 60px #FF6347,0 0 80px #FFA07A; }
+  50% { text-shadow: 0 0 30px #FF4500,0 0 60px #FF6347,0 0 90px #FF6347,0 0 120px #FFA07A; }
+  100% { text-shadow: 0 0 20px #FF4500,0 0 40px #FF6347,0 0 60px #FF6347,0 0 80px #FFA07A; }
+}
+
+@keyframes pulseStreak {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  50% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.7; }
+}
+
+/* Particles */
+.particles { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+.particle { position: absolute; width: 3px; height: 3px; background: rgba(255,255,255,0.8); border-radius: 50%; opacity: 0.8; animation: moveParticle linear infinite; }
+@keyframes moveParticle { 0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0.8; } 50% { opacity: 1; } 100% { transform: translateY(-100vh) translateX(100px) rotate(360deg); opacity: 0; } }
+</style>
+</head>
+
+<body>
+
+<div class="overlay"></div>
+
+<div class="content">
+  <div class="release-date">17 DECEMBER 2027</div>
+  <div class="countdown" id="countdown">Loading...</div>
+</div>
+
+<div class="particles" id="particles"></div>
+
+<!-- Background music -->
+<audio id="bgMusic" src="https://drive.google.com/uc?export=download&id=1zi20PRzkIG7P32vAylRqHzHpqDzV9aHG" preload="auto" loop></audio>
+
+<!-- Tick sound -->
+<audio id="tickSound" src="https://www.soundjay.com/clock/sounds/clock-ticking-1.mp3" preload="auto"></audio>
+
+<script>
+// Countdown
+function countdownTimer() {
+  const countdown = document.getElementById("countdown");
+  const tickSound = document.getElementById("tickSound");
+  const targetDate = new Date("December 17, 2027 00:00:00").getTime();
+
+  setInterval(function() {
+    const now = new Date().getTime();
+    const distance = targetDate - now;
+
+    if(distance < 0){
+      countdown.innerHTML = "SECRET WARS HAS ARRIVED!";
+      return;
+    }
+
+    const days = Math.floor(distance / (1000*60*60*24));
+    const hours = Math.floor((distance % (1000*60*60*24)) / (1000*60*60));
+    const minutes = Math.floor((distance % (1000*60*60)) / (1000*60));
+    const seconds = Math.floor((distance % (1000*60)) / 1000);
+
+    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const monthName = months[new Date(targetDate).getMonth()];
+
+    countdown.innerHTML = monthName + " " + new Date(targetDate).getDate() + ", " +
+      new Date(targetDate).getFullYear() + " — " +
+      days + "d : " + hours + "h : " + minutes + "m : " + seconds + "s";
+
+    // Play tick-tick softly
+    tickSound.volume = 0.15;
+    tickSound.currentTime = 0;
+    tickSound.play();
+  }, 1000);
+}
+
+// Particles
+function createParticles(num) {
+  const container = document.getElementById("particles");
+  for(let i=0;i<num;i++){
+    const p = document.createElement("div");
+    p.classList.add("particle");
+    p.style.left = Math.random()*100 + "vw";
+    p.style.top = Math.random()*100 + "vh";
+    const size = Math.random()*4 + 2;
+    p.style.width = size + "px";
+    p.style.height = size + "px";
+    p.style.animationDuration = (Math.random()*10 + 5) + "s";
+    container.appendChild(p);
+  }
+}
+
+// Initialize
+countdownTimer();
+createParticles(80);
+
+// Play background music softly with fade-in
+const bgMusic = document.getElementById("bgMusic");
+bgMusic.volume = 0;
+bgMusic.play().then(() => {
+  let vol = 0;
+  const fade = setInterval(() => {
+    if(vol < 0.2){
+      vol += 0.01;
+      bgMusic.volume = vol;
+    } else clearInterval(fade);
+  }, 200);
+}).catch(() => {
+  // Autoplay blocked, user tap required
+});
+</script>
+
+</body>
+</html>
